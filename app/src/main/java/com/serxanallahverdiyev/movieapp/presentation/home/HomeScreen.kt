@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import com.serxanallahverdiyev.movieapp.core.common.Constants
 import com.serxanallahverdiyev.movieapp.core.ui.FeaturedMovieCard
 import com.serxanallahverdiyev.movieapp.core.ui.MoviePosterCard
 import com.serxanallahverdiyev.movieapp.core.ui.SectionHeader
+import com.serxanallahverdiyev.movieapp.presentation.auth.AuthViewModel
 import com.serxanallahverdiyev.movieapp.ui.theme.AccentPurple
 import com.serxanallahverdiyev.movieapp.ui.theme.PrimaryWhite
 
@@ -34,9 +36,12 @@ fun HomeScreen(
     onMovieClick: (Int) -> Unit,
     onTvShowClick: (Int) -> Unit,
     onSearchClick: () -> Unit,
-    viewModel: HomeViewModel = hiltViewModel()
+    onProfileClick: () -> Unit,
+    viewModel: HomeViewModel = hiltViewModel(),
+    authViewModel: AuthViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val authState by authViewModel.state.collectAsState()
 
     Scaffold(
         topBar = {
@@ -55,6 +60,13 @@ fun HomeScreen(
                             imageVector = Icons.Default.Search,
                             contentDescription = "Search",
                             tint = PrimaryWhite
+                        )
+                    }
+                    IconButton(onClick = onProfileClick) {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = "Profile",
+                            tint = if (authState.user != null) AccentPurple else PrimaryWhite
                         )
                     }
                 },

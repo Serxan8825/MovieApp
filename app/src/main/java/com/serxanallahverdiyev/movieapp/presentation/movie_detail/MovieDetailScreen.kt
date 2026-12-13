@@ -14,13 +14,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.Comment
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,19 +40,28 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.serxanallahverdiyev.movieapp.core.common.Constants
 import com.serxanallahverdiyev.movieapp.domain.model.Cast
+import com.serxanallahverdiyev.movieapp.domain.repository.Comment
+import com.serxanallahverdiyev.movieapp.presentation.auth.AuthViewModel
+import com.serxanallahverdiyev.movieapp.presentation.components.AvatarImage
 import com.serxanallahverdiyev.movieapp.ui.theme.AccentPurple
 import com.serxanallahverdiyev.movieapp.ui.theme.PrimaryWhite
 import com.serxanallahverdiyev.movieapp.ui.theme.RatingYellow
 import com.serxanallahverdiyev.movieapp.ui.theme.SecondaryGray
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun MovieDetailScreen(
     movieId: Int,
     onBackClick: () -> Unit,
     onActorClick: (Int) -> Unit,
-    viewModel: MovieDetailViewModel = hiltViewModel()
+    onNavigateToLogin: () -> Unit,
+    viewModel: MovieDetailViewModel = hiltViewModel(),
+    authViewModel: AuthViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val authState by authViewModel.state.collectAsState()
     val context = LocalContext.current
 
     LaunchedEffect(movieId) {
@@ -184,10 +197,27 @@ fun MovieDetailScreen(
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp
                                 )
+                                Spacer(modifier = Modifier.width(16.dp))
+                                // Like Button
+                                IconButton(
+                                    onClick = {
+                                        if (authState.user == null) onNavigateToLogin()
+                                        else viewModel.onEvent(MovieDetailEvent.ToggleLike)
+                                    },
+                                    modifier = Modifier.size(24.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (state.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                        contentDescription = "Like",
+                                        tint = if (state.isLiked) Color.Red else PrimaryWhite,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = " / 10",
-                                    color = SecondaryGray,
-                                    fontSize = 12.sp
+                                    text = "${state.likeCount}",
+                                    color = PrimaryWhite,
+                                    fontSize = 14.sp
                                 )
                             }
                             
@@ -220,45 +250,198 @@ fun MovieDetailScreen(
                 }
 
                 item {
-                    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                        Text(
-                            text = "Overview",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = PrimaryWhite,
-                            fontWeight = FontWeight.Bold
+                    TabRow(
+                        selectedTabIndex = state.selectedTab,
+                        containerColor = Color.Transparent,
+                        contentColor = AccentPurple,
+                        indicator = { tabPositions ->
+                            TabRowDefaults.SecondaryIndicator(
+                                Modifier.tabIndicatorOffset(tabPositions[state.selectedTab]),
+                                color = AccentPurple
+                            )
+                        },
+                        divider = {},
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    ) {
+                        Tab(
+                            selected = state.selectedTab == 0,
+                            onClick = { viewModel.onEvent(MovieDetailEvent.OnTabSelected(0)) },
+                            text = { Text("Details", color = if (state.selectedTab == 0) PrimaryWhite else SecondaryGray) }
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = movie.overview,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = SecondaryGray,
-                            lineHeight = 20.sp
+                        Tab(
+                            selected = state.selectedTab == 1,
+                            onClick = { viewModel.onEvent(MovieDetailEvent.OnTabSelected(1)) },
+                            text = { Text("Comments", color = if (state.selectedTab == 1) PrimaryWhite else SecondaryGray) }
                         )
                     }
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
 
-                item {
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        text = "Cast",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = PrimaryWhite,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        items(fullDetail.cast) { actor ->
-                            ActorItem(
-                                actor = actor,
-                                onClick = { onActorClick(actor.id) }
+                if (state.selectedTab == 0) {
+                    item {
+                        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                            Text(
+                                text = "Overview",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = PrimaryWhite,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = movie.overview,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = SecondaryGray,
+                                lineHeight = 20.sp
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.height(32.dp))
+
+                    item {
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Text(
+                            text = "Cast",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = PrimaryWhite,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            items(fullDetail.cast) { actor ->
+                                ActorItem(
+                                    actor = actor,
+                                    onClick = { onActorClick(actor.id) }
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(32.dp))
+                    }
+                } else {
+                    if (state.comments.isEmpty()) {
+                        item {
+                            Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+                                Text("No comments yet. Be the first to share your thoughts!", color = SecondaryGray, textAlign = TextAlign.Center)
+                            }
+                        }
+                    } else {
+                        items(state.comments) { comment ->
+                            CommentItem(
+                                comment = comment,
+                                currentUserId = authState.user?.uid,
+                                onDeleteClick = { viewModel.onEvent(MovieDetailEvent.DeleteComment(comment.id)) }
+                            )
+                        }
+                    }
+                    item {
+                        Spacer(modifier = Modifier.height(80.dp))
+                    }
+                }
+            }
+
+            if (state.selectedTab == 1) {
+                CommentInputArea(
+                    text = state.commentText,
+                    onTextChange = { viewModel.onEvent(MovieDetailEvent.OnCommentTextChanged(it)) },
+                    onPostClick = {
+                        if (authState.user == null) onNavigateToLogin()
+                        else viewModel.onEvent(MovieDetailEvent.PostComment)
+                    },
+                    isLoading = state.isPostingComment,
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun CommentItem(
+    comment: Comment,
+    currentUserId: String?,
+    onDeleteClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .background(Color(0xFF1C1C1E), RoundedCornerShape(12.dp))
+            .padding(12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AvatarImage(
+                avatarId = comment.avatarId,
+                size = 32.dp
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = comment.userName, color = PrimaryWhite, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(
+                    text = SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault()).format(Date(comment.createdAt)),
+                    color = SecondaryGray,
+                    fontSize = 10.sp
+                )
+            }
+            if (comment.userId == currentUserId) {
+                IconButton(onClick = onDeleteClick, modifier = Modifier.size(24.dp)) {
+                    Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.Red.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(text = comment.text, color = PrimaryWhite, fontSize = 14.sp)
+    }
+}
+
+@Composable
+fun CommentInputArea(
+    text: String,
+    onTextChange: (String) -> Unit,
+    onPostClick: () -> Unit,
+    isLoading: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = Color(0xFF08090D),
+        tonalElevation = 8.dp,
+        shadowElevation = 8.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(16.dp)
+                .imePadding(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextField(
+                value = text,
+                onValueChange = onTextChange,
+                placeholder = { Text("Write a comment...", color = SecondaryGray) },
+                modifier = Modifier.weight(1f),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color(0xFF1C1C1E),
+                    unfocusedContainerColor = Color(0xFF1C1C1E),
+                    focusedTextColor = PrimaryWhite,
+                    unfocusedTextColor = PrimaryWhite,
+                    cursorColor = AccentPurple,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                ),
+                shape = RoundedCornerShape(24.dp),
+                maxLines = 4
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            if (isLoading) {
+                CircularProgressIndicator(modifier = Modifier.size(24.dp), color = AccentPurple)
+            } else {
+                IconButton(
+                    onClick = onPostClick,
+                    enabled = text.isNotBlank(),
+                    colors = IconButtonDefaults.iconButtonColors(contentColor = AccentPurple)
+                ) {
+                    Icon(Icons.Default.Send, contentDescription = "Post")
                 }
             }
         }

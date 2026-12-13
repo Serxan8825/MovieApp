@@ -1,6 +1,8 @@
 package com.serxanallahverdiyev.movieapp.core.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +45,7 @@ fun MoviePosterCard(
             modifier = Modifier
                 .height(225.dp)
                 .fillMaxWidth()
+                .border(1.dp, AccentPurple, RoundedCornerShape(12.dp))
                 .clip(RoundedCornerShape(12.dp))
         ) {
             AsyncImage(
@@ -148,6 +151,8 @@ fun FeaturedMovieCard(
             .height(400.dp)
             .clickable { onCardClick() },
         shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, AccentPurple),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             AsyncImage(

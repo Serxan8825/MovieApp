@@ -4,31 +4,104 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.serxanallahverdiyev.movieapp.core.common.Resource
 import com.serxanallahverdiyev.movieapp.domain.model.Favorite
+import com.serxanallahverdiyev.movieapp.domain.repository.AuthRepository
+import com.serxanallahverdiyev.movieapp.domain.repository.SocialRepository
 import com.serxanallahverdiyev.movieapp.domain.usecase.GetTvShowDetailsUseCase
 import com.serxanallahverdiyev.movieapp.domain.usecase.ToggleFavoriteUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class TvShowDetailViewModel @Inject constructor(
     private val getTvShowDetailsUseCase: GetTvShowDetailsUseCase,
-    private val toggleFavoriteUseCase: ToggleFavoriteUseCase
+    private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
+    private val socialRepository: SocialRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TvShowDetailState())
     val state = _state.asStateFlow()
 
+    private var currentTvShowId: Int? = null
 
     fun onEvent(event: TvShowDetailEvent) {
         when (event) {
-            is TvShowDetailEvent.LoadTvShowDetail -> getTvShowDetail(event.id)
+            is TvShowDetailEvent.LoadTvShowDetail -> {
+                currentTvShowId = event.id
+                getTvShowDetail(event.id)
+                observeSocialData(event.id)
+            }
             TvShowDetailEvent.ToggleFavorite -> toggleFavorite()
+            TvShowDetailEvent.ToggleLike -> toggleLike()
+            is TvShowDetailEvent.OnTabSelected -> _state.update { it.copy(selectedTab = event.index) }
+            is TvShowDetailEvent.OnCommentTextChanged -> _state.update { it.copy(commentText = event.text) }
+            TvShowDetailEvent.PostComment -> postComment()
+            is TvShowDetailEvent.DeleteComment -> deleteComment(event.commentId)
+        }
+    }
+
+    private fun observeSocialData(id: Int) {
+        val mediaId = "tv_$id"
+
+        socialRepository.getLikeCount(mediaId)
+            .onEach { count -> _state.update { it.copy(likeCount = count) } }
+            .launchIn(viewModelScope)
+
+        socialRepository.getComments(mediaId)
+            .onEach { comments -> _state.update { it.copy(comments = comments) } }
+            .launchIn(viewModelScope)
+
+        authRepository.currentUser.onEach { user ->
+            if (user != null) {
+                socialRepository.isLiked(user.uid, mediaId)
+                    .onEach { isLiked -> _state.update { it.copy(isLiked = isLiked) } }
+                    .launchIn(viewModelScope)
+            } else {
+                _state.update { it.copy(isLiked = false) }
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    private fun toggleLike() {
+        val tvShowId = currentTvShowId ?: return
+        viewModelScope.launch {
+            val user = authRepository.currentUser.first()
+            if (user != null) {
+                socialRepository.toggleLike(user.uid, "tv_$tvShowId", "tv", tvShowId)
+            }
+        }
+    }
+
+    private fun postComment() {
+        val tvShowId = currentTvShowId ?: return
+        val text = _state.value.commentText
+        if (text.isBlank()) return
+
+        viewModelScope.launch {
+            authRepository.currentUser.firstOrNull()?.let { user ->
+                _state.update { it.copy(isPostingComment = true) }
+                authRepository.getProfile(user.uid).onSuccess { profile ->
+                    socialRepository.addComment(
+                        mediaId = "tv_$tvShowId",
+                        userId = user.uid,
+                        userName = profile?.displayName ?: user.displayName,
+                        avatarId = profile?.avatarId ?: "avatar_01",
+                        text = text
+                    )
+                    _state.update { it.copy(commentText = "", isPostingComment = false) }
+                }
+            }
+        }
+    }
+
+    private fun deleteComment(commentId: String) {
+        val tvShowId = currentTvShowId ?: return
+        viewModelScope.launch {
+            authRepository.currentUser.firstOrNull()?.let { user ->
+                socialRepository.deleteComment("tv_$tvShowId", commentId, user.uid)
+            }
         }
     }
 

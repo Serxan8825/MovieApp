@@ -127,7 +127,7 @@ fun CategoryButton(
             .padding(4.dp)
             .height(44.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(if (isSelected) Color(0xFF323246) else Color.Transparent)
+            .background(if (isSelected) AccentPurple else Color.Transparent)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
