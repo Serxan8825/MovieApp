@@ -1,45 +1,55 @@
 # MovieApp 🎬
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/fbe67b64-5e3e-4852-83cd-73c1d73227b7" width="30%" />
-  <img src="https://github.com/user-attachments/assets/7984e31f-7101-4c38-a192-b421c05b7986" width="30%" />
-  <img src="https://github.com/user-attachments/assets/c54c6ec5-4faa-42b6-940f-804e963146a1" width="30%" />
+  <img src="https://github.com/user-attachments/assets/452e8954-bff1-4457-b715-80c51b8a79df" width="32%" />
+  <img src="https://github.com/user-attachments/assets/1218cc88-0b69-4355-b8db-957f5960840f" width="32%" />
+  <img src="https://github.com/user-attachments/assets/630f25c3-8d2d-49bb-9884-d549ead5b904" width="32%" />
+</p>
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/d6678ce8-f143-4896-8b7c-7baf8902ced5" width="32%" />
+  <img src="https://github.com/user-attachments/assets/6bf18e15-d95b-4435-9e6e-9640df83ea76" width="32%" />
+  <img src="https://github.com/user-attachments/assets/c163b410-8d22-4b46-abe6-525df72b7878" width="32%" />
 </p>
 
 
-**MovieApp** — müasir Android inkişaf standartları (Modern Android Development) ilə hazırlanmış, filmlərin kəşf edilməsi və idarə olunması üçün nəzərdə tutulmuş mobil tətbiqdir. 
+# MovieApp
 
-## 🌟 Əsas Xüsusiyyət: Offline-First
-Tətbiqin ən güclü tərəfi **Offline-First** prinsipi ilə işləməsidir. 
-- **Keşləmə:** Məlumatlar API-dan çəkildikdən sonra yerli bazada (Room) saxlanılır.
-- **Kəsintisiz Təcrübə:** İnternet bağlantısı olmasa belə, istifadəçi daha əvvəl yüklənmiş filmləri görə və tətbiqi istifadə edə bilər.
-- **Sinxronizasiya:** Məlumat axını hər zaman yerli bazadan (Single Source of Truth) oxunur.
+MovieApp — müasir Android inkişaf standartları ilə hazırlanmış, filmlərin və TV şouların kəşf edilməsi və idarə olunması üçün nəzərdə tutulmuş mobil tətbiqdir.
 
-## 🛠 Texnologiyalar və Kitabxanalar
-- **Dil:** Kotlin
-- **UI:** Jetpack Compose (Deklarativ UI)
-- **Arxitektura:** Clean Architecture + **MVI (Model-View-Intent)**
-- **Dependency Injection:** Dagger Hilt
-- **Yerli Baza:** Room Persistence Library
-- **Şəbəkə:** Retrofit & OkHttp
-- **Asinxronluq:** Kotlin Coroutines & Flow (StateFlow)
-- **Şəkil Yükləmə:** Coil
+🌟 **Əsas Xüsusiyyət: Offline-First & Cloud Sync**
+Tətbiqin ən güclü tərəfi həm oflayn işləmə qabiliyyəti, həm də bulud sinxronizasiyasıdır.
 
-## 📂 Layihə Strukturu
+*   **Keşləmə:** API-dan çəkilən məlumatlar yerli bazada (Room) saxlanılır. İnternet olmasa belə, istifadəçi əvvəl yüklənmiş məzmunu görə bilər.
+*   **Firebase İnteqrasiyası:** İstifadəçi girişi (Auth) və bəyənilən filmlərin buludda (Firestore) saxlanılması təmin edilir.
+*   **Sinxronizasiya:** Məlumat axını hər zaman yerli bazadan (Single Source of Truth) oxunur, bu da tətbiqin sürətli və stabil işləməsini təmin edir.
+
+🛠 **Texnologiyalar və Kitabxanalar**
+*   **Dil:** Kotlin
+*   **UI:** Jetpack Compose (Deklarativ UI)
+*   **Arxitektura:** Clean Architecture + MVI (Model-View-Intent)
+*   **Dependency Injection:** Dagger Hilt
+*   **Yerli Baza:** Room Persistence Library
+*   **Bulud Servisləri:** Firebase Auth & Firestore
+*   **Şəbəkə:** Retrofit & OkHttp
+*   **Asinxronluq:** Kotlin Coroutines & Flow
+*   **Şəkil Yükləmə:** Coil
+
+📂 **Layihə Strukturu**
 Layihə Clean Architecture prinsiplərinə uyğun olaraq aşağıdakı qatlara bölünmüşdür:
-- **`data`**: API sorğuları (Remote), Room DB (Local), Repository implementasiyaları və Mapper-lər.
-- **`domain`**: Biznes məntiqi (Use Cases), Repository interfeysləri və Domain Modellər.
-- **`presentation`**: MVI patterni əsasında UI (Compose), ViewModel-lər və UI State-lərin idarə olunması.
-- **`di`**: Hilt modulları vasitəsilə asılılıqların inyeksiyası.
-- **`core`**: Ümumi utilitlər, rəng və mövzu (Theme) tənzimləmələri.
 
-## ⚙️ Quraşdırma (Installation)
-1. Layihəni klonlayın:
-2.  [TheMovieDB](https://www.themoviedb.org/) saytından şəxsi **API Key** əldə edin.
-3. Layihənin kök qovluğundakı `local.properties` faylını açın və aşağıdakı sətri əlavə edin:
-4. MOVIE_API_KEY=sizin_api_keyiniz_bura
+*   **data:** API sorğuları (Remote), Room DB (Local), Repository implementasiyaları və Mapper-lər.
+*   **domain:** Biznes məntiqi (Use Cases), Repository interfeysləri və Domain modelləri.
+*   **presentation:** MVI patterni əsasında UI, ViewModel-lər və UI State-lərin idarə olunması (Auth, Home, Search, Detail və s.).
+*   **di:** Hilt modulları vasitəsilə asılılıqların inyeksiyası.
+*   **core:** Ümumi utilitlər, ortaq komponentlər və mövzu (Theme) tənzimləmələri.
 
-5.Android Studio-da layihəni açın, Gradle sinxronizasiyasını tamamlayın və tətbiqi işə salın.
+⚙️ **Quraşdırma (Installation)**
+1.  Layihəni klonlayın.
+2.  TheMovieDB saytından şəxsi **API Key** əldə edin.
+3.  Firebase konsolunda layihə yaradın və `google-services.json` faylını `app/` qovluğuna əlavə edin.
+4.  Layihənin kök qovluğundakı `local.properties` faylına aşağıdakı sətri əlavə edin: 
+    `MOVIE_API_KEY=sizin_api_keyiniz_bura`
+5.  Android Studio-da layihəni açın, Gradle sinxronizasiyasını tamamlayın və tətbiqi işə salın.
    
    
    
