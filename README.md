@@ -7,12 +7,12 @@
 </p>
 <p align="center">
   <img src="https://github.com/user-attachments/assets/d6678ce8-f143-4896-8b7c-7baf8902ced5" width="32%" />
-  <img src="https://github.com/user-attachments/assets/6bf18e15-d95b-4435-9e6e-9640df83ea76" width="32%" />
-  <img src="https://github.com/user-attachments/assets/c163b410-8d22-4b46-abe6-525df72b7878" width="32%" />
+  <img src="https://github.com/user-attachments/assets/53c87edd-9259-4816-83e0-63d90eba1757" width="32%" />
+  <img src="https://github.com/user-attachments/assets/eca2f3e0-896c-446a-8c43-14375a89cc30" width="32%" />
 </p>
 
 
-# MovieApp
+
 
 MovieApp — müasir Android inkişaf standartları ilə hazırlanmış, filmlərin və TV şouların kəşf edilməsi və idarə olunması üçün nəzərdə tutulmuş mobil tətbiqdir.
 
