@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -66,10 +68,13 @@ class MainActivity : ComponentActivity() {
                 val backStack = rememberNavBackStack(MovieNavKey.Home)
                 
                 LaunchedEffect(authState.user) {
-                    val currentKey = backStack.lastOrNull()
-                    if (authState.user == null && currentKey != MovieNavKey.Login && currentKey != MovieNavKey.Home && currentKey != MovieNavKey.Discover && currentKey != MovieNavKey.Search) {
-                        if (backStack.none { it is MovieNavKey.Login }) {
-                            backStack.add(MovieNavKey.Login)
+                    if (authState.user == null) {
+                        val currentKey = backStack.lastOrNull()
+                        if (currentKey != null && currentKey !in listOf(MovieNavKey.Home, MovieNavKey.Discover, MovieNavKey.Search, MovieNavKey.Login)) {
+                            backStack.removeAll { it !in listOf(MovieNavKey.Home, MovieNavKey.Discover, MovieNavKey.Search) }
+                            if (backStack.none { it is MovieNavKey.Login }) {
+                                backStack.add(MovieNavKey.Login)
+                            }
                         }
                     }
                 }
@@ -87,11 +92,22 @@ class MainActivity : ComponentActivity() {
                     backStack.add(key)
                 }
 
-                fun replaceWith(key: MovieNavKey) {
-                    if (backStack.isNotEmpty()) {
-                        backStack.removeAt(backStack.size - 1)
+                fun onBottomNavClick(key: MovieNavKey) {
+                    val currentKey = backStack.lastOrNull()
+                    if (currentKey == key) return
+                    
+                    if (key == MovieNavKey.Home) {
+                        backStack.clear()
+                        backStack.add(MovieNavKey.Home)
+                    } else {
+                        backStack.clear()
+                        backStack.add(MovieNavKey.Home)
+                        if (key == MovieNavKey.Favorites && authState.user == null) {
+                            backStack.add(MovieNavKey.Login)
+                        } else {
+                            backStack.add(key)
+                        }
                     }
-                    backStack.add(key)
                 }
 
                 val entryProvider = remember {
@@ -113,9 +129,10 @@ class MainActivity : ComponentActivity() {
                         }
                         entry<MovieNavKey.Favorites> {
                             if (authState.user == null) {
-                                LaunchedEffect(authState.user) {
-                                    if (authState.user == null) {
-                                        navigateTo(MovieNavKey.Login)
+                                SideEffect {
+                                    backStack.removeAll { it == MovieNavKey.Favorites }
+                                    if (backStack.none { it is MovieNavKey.Login }) {
+                                        backStack.add(MovieNavKey.Login)
                                     }
                                 }
                                 Box(modifier = Modifier.fillMaxSize())
@@ -176,9 +193,10 @@ class MainActivity : ComponentActivity() {
                         }
                         entry<MovieNavKey.Profile> {
                             if (authState.user == null) {
-                                LaunchedEffect(authState.user) {
-                                    if (authState.user == null) {
-                                        navigateTo(MovieNavKey.Login)
+                                SideEffect {
+                                    backStack.removeAll { it == MovieNavKey.Profile }
+                                    if (backStack.none { it is MovieNavKey.Login }) {
+                                        backStack.add(MovieNavKey.Login)
                                     }
                                 }
                                 Box(modifier = Modifier.fillMaxSize())
@@ -208,6 +226,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Scaffold(
+                    contentWindowInsets = WindowInsets(0, 0, 0, 0),
                     bottomBar = {
                         val currentKey = backStack.lastOrNull()
                         if (currentKey is MovieNavKey && currentKey.isBottomBarScreen) {
@@ -230,12 +249,7 @@ class MainActivity : ComponentActivity() {
                                         icon = { Icon(item.icon, contentDescription = item.label) },
                                         label = { Text(item.label) },
                                         selected = currentKey == item.key,
-                                        onClick = {
-                                            if (currentKey != item.key) {
-                                                backStack.clear()
-                                                backStack.add(item.key)
-                                            }
-                                        },
+                                        onClick = { onBottomNavClick(item.key) },
                                         colors = NavigationBarItemDefaults.colors(
                                             selectedIconColor = AccentPurple,
                                             selectedTextColor = AccentPurple,
@@ -263,3 +277,4 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+

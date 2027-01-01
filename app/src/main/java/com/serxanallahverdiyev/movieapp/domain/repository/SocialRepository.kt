@@ -6,7 +6,7 @@ interface SocialRepository {
     suspend fun toggleLike(userId: String, mediaId: String, mediaType: String, tmdbId: Int): Result<Unit>
     fun isLiked(userId: String, mediaId: String): Flow<Boolean>
     fun getLikeCount(mediaId: String): Flow<Int>
-    suspend fun getLikedMediaIds(userId: String): Result<List<Pair<String, Int>>> // Pair of mediaType and tmdbId
+    fun getLikedMediaIds(userId: String): Flow<List<Pair<String, Int>>>
 
     suspend fun addComment(
         mediaId: String,

@@ -128,7 +128,6 @@ fun HomeScreen(
                         }
                     }
 
-                    // Popular Movies
                     item {
                         SectionHeader(title = "Popular Movies")
                         LazyRow(
@@ -147,7 +146,6 @@ fun HomeScreen(
                         }
                     }
 
-                    // Now Playing
                     item {
                         SectionHeader(title = "Now Playing")
                         LazyRow(
@@ -166,7 +164,6 @@ fun HomeScreen(
                         }
                     }
 
-                    // Popular TV Shows
                     item {
                         SectionHeader(title = "Popular TV Shows")
                         LazyRow(
@@ -185,7 +182,6 @@ fun HomeScreen(
                         }
                     }
                     
-                    // Top Rated Movies
                     item {
                         SectionHeader(title = "Top Rated")
                         LazyRow(

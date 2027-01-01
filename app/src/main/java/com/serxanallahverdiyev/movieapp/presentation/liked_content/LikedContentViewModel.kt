@@ -12,7 +12,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -28,49 +28,69 @@ class LikedContentViewModel @Inject constructor(
     val state = _state.asStateFlow()
 
     init {
-        onEvent(LikedContentEvent.LoadLikedContent)
+        observeLikedContent()
     }
 
     fun onEvent(event: LikedContentEvent) {
         when (event) {
-            LikedContentEvent.LoadLikedContent -> loadLikedContent()
+            LikedContentEvent.LoadLikedContent -> { /* observed automatically */ }
         }
     }
 
-    private fun loadLikedContent() {
+    private fun observeLikedContent() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
-            val user = authRepository.currentUser.first()
-            if (user == null) {
-                _state.update { it.copy(isLoading = false, error = "User not logged in") }
-                return@launch
-            }
-
-            socialRepository.getLikedMediaIds(user.uid).onSuccess { likedIds ->
-                val movieTasks = likedIds.filter { it.first == "movie" }.map { (_, id) ->
-                    async { runCatching { movieRepository.getMovieDetails(id) }.getOrNull() }
+            authRepository.currentUser.collectLatest { user ->
+                if (user == null) {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            error = "User not logged in",
+                            likedMovies = emptyList(),
+                            likedTvShows = emptyList()
+                        )
+                    }
+                    return@collectLatest
                 }
-                val tvTasks = likedIds.filter { it.first == "tv" }.map { (_, id) ->
-                    async { runCatching { movieRepository.getTvShowDetails(id) }.getOrNull() }
-                }
 
-                val movieDetails = movieTasks.awaitAll().filterNotNull()
-                val tvDetails = tvTasks.awaitAll().filterNotNull()
+                val movieCache = mutableMapOf<Int, Movie>()
+                val tvCache = mutableMapOf<Int, TvShow>()
 
-                _state.update {
-                    it.copy(
-                        isLoading = false,
-                        likedMovies = movieDetails.map { d ->
-                            Movie(d.id, d.title, d.overview, d.posterPath, d.backdropPath, d.voteAverage, d.releaseDate, emptyList())
-                        },
-                        likedTvShows = tvDetails.map { d ->
-                            TvShow(d.id, d.name, d.overview, d.posterPath, d.backdropPath, d.voteAverage, d.firstAirDate, emptyList())
+                socialRepository.getLikedMediaIds(user.uid).collect { likedIds ->
+                    val movieIds = likedIds.filter { it.first == "movie" }.map { it.second }
+                    val tvIds = likedIds.filter { it.first == "tv" }.map { it.second }
+
+                    val (movieDetails, tvDetails) = kotlinx.coroutines.coroutineScope {
+                        val movieTasks = movieIds.map { id ->
+                            async {
+                                movieCache[id] ?: runCatching { movieRepository.getMovieDetails(id) }.getOrNull()?.let { d ->
+                                    Movie(d.id, d.title, d.overview, d.posterPath, d.backdropPath, d.voteAverage, d.releaseDate, emptyList()).also { movieCache[id] = it }
+                                }
+                            }
                         }
-                    )
+
+                        val tvTasks = tvIds.map { id ->
+                            async {
+                                tvCache[id] ?: runCatching { movieRepository.getTvShowDetails(id) }.getOrNull()?.let { d ->
+                                    TvShow(d.id, d.name, d.overview, d.posterPath, d.backdropPath, d.voteAverage, d.firstAirDate, emptyList()).also { tvCache[id] = it }
+                                }
+                            }
+                        }
+
+                        movieTasks.awaitAll().filterNotNull() to tvTasks.awaitAll().filterNotNull()
+                    }
+
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            likedMovies = movieDetails,
+                            likedTvShows = tvDetails,
+                            error = null
+                        )
+                    }
                 }
-            }.onFailure { e ->
-                _state.update { it.copy(isLoading = false, error = e.localizedMessage) }
             }
         }
     }
 }
+

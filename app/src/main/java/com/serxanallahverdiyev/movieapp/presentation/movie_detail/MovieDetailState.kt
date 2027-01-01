@@ -10,7 +10,7 @@ data class MovieDetailState(
     val isLiked: Boolean = false,
     val likeCount: Int = 0,
     val comments: List<Comment> = emptyList(),
-    val selectedTab: Int = 0, // 0 for Details, 1 for Comments
+    val selectedTab: Int = 0,
     val commentText: String = "",
     val isPostingComment: Boolean = false
 )

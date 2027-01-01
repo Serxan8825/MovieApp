@@ -36,8 +36,8 @@ fun EditProfileScreen(
     val state by viewModel.state.collectAsState()
 
     val avatars = listOf(
-        "avatar_01", "avatar_02", "avatar_03",
-        "avatar_04", "avatar_05", "avatar_06"
+        "man1", "woman1", "man2",
+        "woman2", "man3", "woman3"
     )
 
     LaunchedEffect(key1 = true) {
@@ -73,7 +73,6 @@ fun EditProfileScreen(
         ) {
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Avatar Selection
             Text(
                 text = "Select Avatar",
                 style = MaterialTheme.typography.titleMedium,

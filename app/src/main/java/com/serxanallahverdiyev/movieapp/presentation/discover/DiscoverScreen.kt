@@ -41,6 +41,7 @@ fun DiscoverScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BackgroundBlack)
+            .statusBarsPadding()
             .padding(horizontal = 16.dp)
     ) {
         Spacer(modifier = Modifier.height(16.dp))

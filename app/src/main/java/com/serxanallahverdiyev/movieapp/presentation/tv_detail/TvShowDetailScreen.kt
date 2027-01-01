@@ -79,7 +79,6 @@ fun TvShowDetailScreen(
             val tv = fullDetail.detail
 
             LazyColumn(modifier = Modifier.fillMaxSize()) {
-                // Header with Backdrop
                 item {
                     Box(
                         modifier = Modifier
@@ -110,7 +109,8 @@ fun TvShowDetailScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 48.dp),
+                                .statusBarsPadding()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             IconButton(
@@ -188,7 +188,6 @@ fun TvShowDetailScreen(
                                     fontSize = 14.sp
                                 )
                                 Spacer(modifier = Modifier.width(16.dp))
-                                // Like Button
                                 IconButton(
                                     onClick = {
                                         if (authState.user == null) onNavigateToLogin()
@@ -382,7 +381,9 @@ fun TvShowDetailScreen(
                         else viewModel.onEvent(TvShowDetailEvent.PostComment)
                     },
                     isLoading = state.isPostingComment,
-                    modifier = Modifier.align(Alignment.BottomCenter)
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
                 )
             }
         }
