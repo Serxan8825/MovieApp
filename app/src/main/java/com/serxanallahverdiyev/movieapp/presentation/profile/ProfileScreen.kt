@@ -83,7 +83,6 @@ fun ProfileScreen(
         ) {
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Profile Header
             Box(
                 modifier = Modifier
                     .size(100.dp)
@@ -125,7 +124,6 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Profile Actions
             ProfileMenuItem(
                 icon = Icons.Default.Favorite,
                 label = "Liked Movies & TV Shows",

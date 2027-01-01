@@ -120,7 +120,8 @@ fun MovieDetailScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 48.dp),
+                                .statusBarsPadding()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             IconButton(
@@ -198,7 +199,6 @@ fun MovieDetailScreen(
                                     fontSize = 14.sp
                                 )
                                 Spacer(modifier = Modifier.width(16.dp))
-                                // Like Button
                                 IconButton(
                                     onClick = {
                                         if (authState.user == null) onNavigateToLogin()
@@ -350,7 +350,9 @@ fun MovieDetailScreen(
                         else viewModel.onEvent(MovieDetailEvent.PostComment)
                     },
                     isLoading = state.isPostingComment,
-                    modifier = Modifier.align(Alignment.BottomCenter)
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
                 )
             }
         }
@@ -410,9 +412,7 @@ fun CommentInputArea(
         shadowElevation = 8.dp
     ) {
         Row(
-            modifier = Modifier
-                .padding(16.dp)
-                .imePadding(),
+            modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             TextField(

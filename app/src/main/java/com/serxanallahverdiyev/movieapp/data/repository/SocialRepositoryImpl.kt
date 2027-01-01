@@ -65,17 +65,22 @@ class SocialRepositoryImpl @Inject constructor(
         awaitClose { subscription.remove() }
     }
 
-    override suspend fun getLikedMediaIds(userId: String): Result<List<Pair<String, Int>>> = runCatching {
-        // This is a bit tricky with the current structure if we want to list ALL likes for a user.
-        // We might need a top-level likes collection or a user-specific likes subcollection.
-        // Let's add a user-specific likes collection for easier querying of "My Liked Content".
-        val snapshot = firestore.collection("users").document(userId).collection("likes").get().await()
-        snapshot.documents.map { 
-            val mediaId = it.id // e.g. "movie_123"
-            val type = it.getString("mediaType") ?: "movie"
-            val tmdbId = it.getLong("tmdbId")?.toInt() ?: 0
-            type to tmdbId
-        }
+    override fun getLikedMediaIds(userId: String): Flow<List<Pair<String, Int>>> = callbackFlow {
+        val subscription = firestore.collection("users").document(userId)
+            .collection("likes")
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList())
+                    return@addSnapshotListener
+                }
+                val likedIds = snapshot?.documents?.mapNotNull { doc ->
+                    val type = doc.getString("mediaType") ?: "movie"
+                    val tmdbId = doc.getLong("tmdbId")?.toInt() ?: 0
+                    type to tmdbId
+                } ?: emptyList()
+                trySend(likedIds)
+            }
+        awaitClose { subscription.remove() }
     }
 
     override suspend fun addComment(

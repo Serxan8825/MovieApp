@@ -82,7 +82,6 @@ class MovieDetailViewModel @Inject constructor(
         viewModelScope.launch {
             authRepository.currentUser.firstOrNull()?.let { user ->
                 _state.update { it.copy(isPostingComment = true) }
-                // We need the full profile for avatarId and userName
                 authRepository.getProfile(user.uid).onSuccess { profile ->
                     socialRepository.addComment(
                         mediaId = "movie_$movieId",

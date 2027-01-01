@@ -55,7 +55,6 @@ class AuthRepositoryImpl @Inject constructor(
                 userRef.set(UserDto.fromUser(user)).await()
             }
         } catch (e: Exception) {
-            // Firestore write failure handled by returning the user object
         }
         
         user

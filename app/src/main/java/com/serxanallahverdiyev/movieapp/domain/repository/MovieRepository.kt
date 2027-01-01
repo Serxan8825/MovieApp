@@ -32,7 +32,6 @@ interface MovieRepository {
     
     suspend fun multiSearch(query: String, page: Int): List<SearchResult>
     
-    // Favorites
     fun getAllFavorites(): Flow<List<Favorite>>
     suspend fun addFavorite(favorite: Favorite)
     suspend fun removeFavorite(favorite: Favorite)
